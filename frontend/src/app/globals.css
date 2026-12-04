@@ -24,9 +24,9 @@
   --ink: #18181b;
   --muted: #71717a;
   --line: #e7e7e4;
-  --accent: #4f46e5;
-  --accent-2: #d946ef;
-  --accent-fg: #4338ca;
+  --accent: #059669;
+  --accent-2: #84cc16;
+  --accent-fg: #047857;
 }
 .dark {
   --bg: #0e0e10;
@@ -35,7 +35,7 @@
   --ink: #f4f4f5;
   --muted: #a1a1aa;
   --line: #2a2a2f;
-  --accent-fg: #a5b4fc;
+  --accent-fg: #6ee7b7;
 }
 
 /* One quiet accent per company. Used only for the primary button, links and focus. */

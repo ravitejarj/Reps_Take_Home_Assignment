@@ -56,11 +56,11 @@ function Architecture() {
         sub={pipeline.principle} />
       <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-3">
-          {box(Globe, "Next.js UI", "Company then user picker, streaming answer, thought trace, source cards", "bg-linear-to-br from-indigo-500 to-fuchsia-500")}
+          {box(Globe, "Next.js UI", "Company then user picker, streaming answer, thought trace, source cards", "bg-linear-to-br from-emerald-600 to-lime-400")}
           {box(Server, "FastAPI + SSE", "trace, tier, token, citations, final events", "bg-linear-to-br from-teal-600 to-cyan-400")}
           {box(Database, "PostgreSQL", "Source of truth for who may see what. Composite FKs, quarantine table", "bg-linear-to-br from-sky-600 to-blue-400")}
           {box(Layers, "Qdrant", "Vectors with a mandatory filter: company AND allowed assets", "bg-linear-to-br from-rose-600 to-orange-400")}
-          {box(Brain, "Gemini", "Embeddings, router, streamed answer (swappable by env)", "bg-linear-to-br from-violet-600 to-purple-400")}
+          {box(Brain, "Gemini", "Embeddings, router, streamed answer (swappable by env)", "bg-linear-to-br from-orange-500 to-amber-400")}
         </div>
         <ol className="card divide-y divide-line">
           {pipeline.flow.map((s, i) => (

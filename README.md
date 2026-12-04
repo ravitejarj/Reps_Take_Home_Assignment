@@ -25,6 +25,25 @@ python -m pytest backend/tests        # 38 tests: permissions, retrieval logic, 
 python evals/run_cases.py             # 18 end-to-end cases against the real pipeline -> evals/results.json
 ```
 
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Next.js UI<br/>pickers, streaming answer,<br/>thought trace, sources"] -->|"POST /search (SSE)"| API["FastAPI"]
+    API --> SC["1. Scope (deterministic)<br/>allowed plays, assets,<br/>own submissions"]
+    SC --> PG[("PostgreSQL<br/>source of truth for access<br/>quarantine table")]
+    API --> RT["2. Router (LLM)<br/>scoped_search | general_sales |<br/>out_of_scope"]
+    API --> RV["2. Retrieve (parallel)<br/>vector + fuzzy keyword, RRF"]
+    RV -->|"filter: company AND allowed assets<br/>applied before scoring"| QD[("Qdrant<br/>237 chunks, 3072-dim")]
+    RT --> GM["Gemini"]
+    RV --> AN["3. Answer (LLM, streamed)<br/>evidence only, [E#] citations,<br/>NO_ANSWER gate"]
+    AN --> GM
+    AN --> TI["4. Tier chosen by code<br/>grounded | general | no_results | out_of_scope"]
+    TI -->|"trace, tier, token,<br/>citations, final"| UI
+```
+
+In the diagram, steps 1 and 4 and the Qdrant filter are deterministic code, only the router and the answer are LLM calls. Access is never decided by the LLM.
+
 ## How a question is answered
 
 ```
