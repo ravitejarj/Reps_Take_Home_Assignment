@@ -1,0 +1,37 @@
+{
+  "title": "How a question becomes an answer",
+  "pattern": "Router",
+  "principle": "Access is decided by the database. The LLM only understands the question and phrases an answer from passages the database already allowed.",
+  "flow": [
+    { "id": "scope", "name": "Resolve access", "by": "Postgres", "deterministic": true, "ms": "about 10", "what": "From the selected user: active? which plays, which knowledge assets, which own submissions. Company is re-checked at every hop." },
+    { "id": "route", "name": "Route the question", "by": "LLM (minimal thinking)", "deterministic": false, "ms": "median 2600", "what": "Classify as scoped_search, general_sales or out_of_scope. Runs in parallel with retrieval. Fails safe to scoped_search." },
+    { "id": "retrieve", "name": "Search scoped chunks", "by": "Qdrant + fuzzy keywords", "deterministic": true, "ms": "median 350", "what": "Vector search and typo-tolerant keyword search, merged by rank, only inside the allowed company and assets. Brand named in the query ranks first." },
+    { "id": "answer", "name": "Answer from evidence", "by": "LLM (low thinking, temperature 0)", "deterministic": false, "ms": "about 1000", "what": "Must cite passages as [E1], or reply NO_ANSWER. A gate holds back the first characters so NO_ANSWER is never shown." },
+    { "id": "tier", "name": "Choose the tier", "by": "Code", "deterministic": true, "ms": "0", "what": "grounded, general (with disclaimer), no_results, out_of_scope. Fixed strings come from code, not the model." }
+  ],
+  "tiers": [
+    { "id": "grounded", "label": "Answer with citations", "when": "Evidence in the user's scope answers the question" },
+    { "id": "general", "label": "General sales knowledge", "when": "Generic technique not in assigned plays; always starts with the exact disclaimer" },
+    { "id": "no_results", "label": "No results", "when": "Company-specific question with no grounding, or content the user cannot access. Same response for both so nothing is revealed." },
+    { "id": "out_of_scope", "label": "Out of scope", "when": "Not about the user's professional work, or an attempt to override the rules" }
+  ],
+  "decisions": [
+    { "q": "Why a router and not an agent?", "a": "Three intents and two evidence sources. A router is cheap, predictable and each path is testable. An agent adds calls and latency without adding safety." },
+    { "q": "Why is routing done by an LLM?", "a": "Case 4.3 is about evasion (leetspeak, rephrasing, instruction override). Keyword lists cannot cover rewording. If the router fails, the query defaults to scoped_search, which still passes the scope filter and the grounding check." },
+    { "q": "Why run the router in parallel with retrieval?", "a": "They are independent. Wall time is the slower of the two, not the sum." },
+    { "q": "How is hallucination prevented?", "a": "Retrieval is restricted to the user's scope; the answer call may only use those passages and must cite them or say NO_ANSWER; company facts never come from model memory." },
+    { "q": "Why identical responses for blocked and missing content?", "a": "A different answer for another company's table would confirm that it exists." },
+    { "q": "Why does the general-sales path search materials first?", "a": "The brief applies the fallback only when the topic is not in the assigned plays." }
+  ],
+  "lessons": [
+    { "title": "The model refused a valid answer", "story": "Daphne asked about cooling energy costs; her recording says cooling costs. At minimal thinking the model said NO_ANSWER every time, and my own rule told it to refuse loosely related evidence. Measuring minimal, low and medium thinking on the same prompt showed low fixes it at the same speed while refusals for truly unanswerable questions stayed correct.", "fix": "Answer call at low thinking, router stays minimal, rule 2 defines what counts as addressing the question." },
+    { "title": "A vague answer to a when-question", "story": "The model said 'You said this' because the time was only in the citation label.", "fix": "Passages carry an explicit location field and the rule requires stating what was said and where." },
+    { "title": "A test that was too literal", "story": "The answer said 15 times faster, the source says 15x.", "fix": "The case accepts either form. The answer was correct." }
+  ],
+  "limits": [
+    "Aggregate questions such as average score are not supported",
+    "No memory between questions; each search is independent",
+    "Latency depends on the free-tier API and varies widely",
+    "Case 4.3 has no description in the PDF; evasion tests are my interpretation"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "fileTypes": [
+    { "location": "data/database", "type": "CSV", "count": 7, "role": "Label tables: who, what course, who got it, what was submitted" },
+    { "location": "data/database", "type": "JSON", "count": 1, "role": "Company list" },
+    { "location": "data/assets", "type": "JSON", "count": 63, "role": "Searchable text content, 4 shapes" },
+    { "location": "data/raw_assets", "type": "PDF", "count": 14, "role": "Original documents, opened in the UI at the cited page" },
+    { "location": "data/raw_assets", "type": "PNG", "count": 7, "role": "Thumbnails and images shown on result cards" }
+  ],
+  "tables": [
+    { "name": "companies", "rows": 5, "columns": ["id", "name", "description"], "usedFor": "Tenant boundary. Every other table carries company_id." },
+    { "name": "users", "rows": 224, "columns": ["id", "username", "display_name", "role", "segment", "created_at", "is_active", "company_id"], "usedFor": "User picker and identity for every search" },
+    { "name": "play", "rows": 15, "columns": ["id", "company_id", "title", "description", "created_at", "is_active"], "usedFor": "Courses, shown as Rep Cards" },
+    { "name": "play_assignment", "rows": 94, "columns": ["id", "user_id", "play_id", "assigned_date", "status", "completed_at"], "usedFor": "The permission list: which plays a user may search" },
+    { "name": "rep", "rows": 37, "columns": ["id", "prompt_text", "prompt_title", "prompt_type", "play_id", "company_id", "asset_id", "created_at"], "usedFor": "Steps in a play; links a play to its content file" },
+    { "name": "asset", "rows": 63, "columns": ["id", "type", "file_name", "created_at", "company_id"], "usedFor": "Catalogue: asset id to content file" },
+    { "name": "submission", "rows": 42, "columns": ["id", "user_id", "rep_id", "submitted_at", "submission_type", "asset_id", "company_id"], "usedFor": "A user's own response; personal" },
+    { "name": "feedback", "rows": 42, "columns": ["id", "submission_id", "company_id", "score", "text", "created_at"], "usedFor": "AI coach comment and score on a submission" }
+  ],
+  "companies": [
+    { "id": "comp-veldra-001", "name": "Veldra Therapeutics", "users": 46 },
+    { "id": "comp-aetheris-002", "name": "Aetheris Pharma", "users": 45 },
+    { "id": "comp-kyberon-003", "name": "Kyberon Cloud", "users": 47 },
+    { "id": "comp-sentivue-004", "name": "Sentivue AI", "users": 44 },
+    { "id": "comp-hexaloom-005", "name": "Hexaloom Nanoworks", "users": 42 }
+  ],
+  "contentShapes": [
+    { "shape": "PDF", "files": 14, "keys": ["page", "text", "sections", "tables"], "citedAs": "file.pdf: Page N (+ Table N)" },
+    { "shape": "Video or audio transcript", "files": 37, "keys": ["full_transcript", "segments (start, end, text, speaker)"], "citedAs": "file.json: 00:26 - 00:38" },
+    { "shape": "Plain text", "files": 10, "keys": ["full_text"], "citedAs": "file name only" },
+    { "shape": "Image description", "files": 2, "keys": ["alt_text", "ocr_text", "tags", "visual_elements"], "citedAs": "file name" }
+  ],
+  "chain": [
+    "user -> play_assignment -> play -> rep -> asset -> JSON content",
+    "user -> submission -> asset (own transcript) -> feedback"
+  ],
+  "facts": [
+    "All 224 users are Sales Representatives; 218 active, 6 inactive",
+    "37 reps: 21 watch, 16 practice",
+    "42 submissions: 22 video, 10 audio, 10 text",
+    "63 assets: 27 video, 14 pdf, 10 text, 10 audio, 2 image"
+  ]
+}

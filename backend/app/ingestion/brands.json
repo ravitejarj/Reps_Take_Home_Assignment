@@ -1,0 +1,21 @@
+{
+  "_note": "Curated from the real data. Brands belong to one company. Shared terms (ingredients, engines) appear in several companies and must never be treated as one brand.",
+  "brands": {
+    "Amproxin":    {"company_id": "comp-veldra-001",   "patterns": ["amproxin"]},
+    "Zaloric":     {"company_id": "comp-veldra-001",   "patterns": ["zaloric"]},
+    "Somnirel":    {"company_id": "comp-aetheris-002", "patterns": ["somnirel"]},
+    "Nuvia":       {"company_id": "comp-aetheris-002", "patterns": ["nuvia"]},
+    "GridMaster":  {"company_id": "comp-kyberon-003",  "patterns": ["grid\\s?master"]},
+    "K-Stream":    {"company_id": "comp-kyberon-003",  "patterns": ["k-?stream"]},
+    "Lumina":      {"company_id": "comp-sentivue-004", "patterns": ["lumina"]},
+    "Sentilink":   {"company_id": "comp-sentivue-004", "patterns": ["sentilink"]},
+    "Hexenon-X":   {"company_id": "comp-hexaloom-005", "patterns": ["hexenon[- ]?x"]},
+    "Hexenon-M":   {"company_id": "comp-hexaloom-005", "patterns": ["hexenon[- ]?m"]},
+    "Hexenon-S":   {"company_id": "comp-hexaloom-005", "patterns": ["hexenon[- ]?s"]},
+    "Hexenon-Lite": {"company_id": "comp-hexaloom-005", "patterns": ["hexenon[- ]?lite"]}
+  },
+  "shared_terms": {
+    "Lydrenex": {"patterns": ["lydrenex"], "note": "Active ingredient in both Veldra's Zaloric (50-100mg) and Aetheris's Nuvia (5-10mg)"},
+    "Vorex":    {"patterns": ["vorex"],    "note": "Engine used by Kyberon (hardware protection) and Sentivue (throughput)"}
+  }
+}

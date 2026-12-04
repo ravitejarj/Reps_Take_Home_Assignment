@@ -1,0 +1,43 @@
+{
+  "title": "Data quality and tenant isolation",
+  "summary": "The raw data contains broken and cross-tenant rows. We validated before loading, quarantined bad rows with reasons, and enforce company boundaries in the schema and in every permission query.",
+  "rawVsLoaded": [
+    { "table": "companies", "raw": 5, "loaded": 5, "rejected": 0 },
+    { "table": "users", "raw": 224, "loaded": 224, "rejected": 0 },
+    { "table": "plays", "raw": 15, "loaded": 15, "rejected": 0 },
+    { "table": "assets", "raw": 63, "loaded": 63, "rejected": 0 },
+    { "table": "reps", "raw": 37, "loaded": 37, "rejected": 0 },
+    { "table": "play_assignments", "raw": 94, "loaded": 76, "rejected": 18 },
+    { "table": "submissions", "raw": 42, "loaded": 38, "rejected": 4 },
+    { "table": "feedback", "raw": 42, "loaded": 38, "rejected": 4 }
+  ],
+  "findings": [
+    { "id": "F1", "category": "missing_reference", "count": 11, "what": "Assignments to plays that do not exist (play-hex-006 to 010)", "handling": "Quarantined with reason" },
+    { "id": "F2", "category": "missing_reference", "count": 2, "what": "A ghost user (j0i9-305) has an assignment and a submission but no user record", "handling": "Quarantined; the user has no identity so no scope" },
+    { "id": "F3", "category": "missing_reference", "count": 3, "what": "Submissions to a rep that does not exist (rep-hex-024)", "handling": "Quarantined (their feedback is quarantined too)" },
+    { "id": "F4", "category": "cross_tenant", "count": 6, "what": "Six Sentivue users assigned Hexaloom plays", "handling": "Quarantined at load; also impossible in the schema and blocked by the permission query" },
+    { "id": "F5", "category": "normalization", "count": 25, "what": "Status spelled both in-progress and in_progress", "handling": "Normalized to in_progress" },
+    { "id": "F6", "category": "info", "count": 6, "what": "Inactive users", "handling": "Excluded from the user picker and from search" }
+  ],
+  "layers": [
+    { "layer": 1, "name": "Validate and quarantine at load", "stops": "Broken references, cross-company rows", "if_missing": "Bad rows reach the live tables" },
+    { "layer": 2, "name": "Composite foreign keys in the schema", "stops": "Any child row pointing at a parent in another company, even if the loader is bypassed", "if_missing": "A manual insert could create a cross-company link" },
+    { "layer": 3, "name": "Permission query re-checks user active and company at every hop", "stops": "Inactive users, ghost users, cross-company items", "if_missing": "Access would depend on the data being clean" },
+    { "layer": 4, "name": "Qdrant payload filter built from the allowed scope", "stops": "Retrieval of chunks outside the user's scope", "if_missing": "Vector search could surface other tenants' text" },
+    { "layer": 5, "name": "LLM prompt rules", "stops": "Model using outside knowledge for company facts", "if_missing": "Weakest layer; never the only protection" }
+  ],
+  "tests": {
+    "passed": 10,
+    "total": 10,
+    "cases": [
+      "Aaron sees only his Amproxin play, its 2 assets and his own submission",
+      "A peer's submission is never in scope",
+      "fred-sentivue (assigned Hexaloom plays in raw data) gets no Hexaloom content",
+      "Cross-tenant rows are quarantined, none are live",
+      "Ghost user, unknown user and inactive user get no scope",
+      "Leo cannot reach the unassigned Nuvia play",
+      "The database itself refuses a cross-company assignment",
+      "Property test: for every active user, every item in scope belongs to their company"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Only the accent changes per company; everything else is one shared system. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-fg: var(--accent-fg);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --animate-caret: caret 1s steps(1) infinite;
+}
+
+:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f2;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e7e7e4;
+  --accent: #4f46e5;
+  --accent-2: #d946ef;
+  --accent-fg: #4338ca;
+}
+.dark {
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --surface-2: #1f1f23;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #2a2a2f;
+  --accent-fg: #a5b4fc;
+}
+
+/* One quiet accent per company. Used only for the primary button, links and focus. */
+[data-company="comp-veldra-001"]   { --accent-2: #22d3ee; --accent: #0f766e; --accent-fg: #0f766e; }
+[data-company="comp-aetheris-002"] { --accent-2: #e879f9; --accent: #6d28d9; --accent-fg: #6d28d9; }
+[data-company="comp-kyberon-003"]  { --accent-2: #fbbf24; --accent: #c2410c; --accent-fg: #c2410c; }
+[data-company="comp-sentivue-004"] { --accent-2: #22d3ee; --accent: #1d4ed8; --accent-fg: #1d4ed8; }
+[data-company="comp-hexaloom-005"] { --accent-2: #fb923c; --accent: #be123c; --accent-fg: #be123c; }
+.dark [data-company="comp-veldra-001"]   { --accent: #14b8a6; --accent-fg: #5eead4; }
+.dark [data-company="comp-aetheris-002"] { --accent: #8b5cf6; --accent-fg: #c4b5fd; }
+.dark [data-company="comp-kyberon-003"]  { --accent-2: #fbbf24; --accent: #f97316; --accent-fg: #fdba74; }
+.dark [data-company="comp-sentivue-004"] { --accent: #3b82f6; --accent-fg: #93c5fd; }
+.dark [data-company="comp-hexaloom-005"] { --accent: #f43f5e; --accent-fg: #fda4af; }
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+/* Texture: a very fine paper grain plus a faint accent wash at the top. Both sit behind content. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark body::before { opacity: 0.07; }
+.wash { background: radial-gradient(46rem 22rem at 8% -4rem, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), radial-gradient(40rem 20rem at 95% 0, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 70%); transition: background 0.6s; }
+.grad { background-image: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.grad-text { background-image: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lift { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s, border-color 0.2s; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--accent) 45%, transparent); }
+.skeleton { background: var(--surface-2); border-radius: 0.5rem; background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 6%, transparent), transparent); background-size: 200% 100%; animation: sheen 1.5s linear infinite; }
+.caret::after { content: ""; display: inline-block; width: 0.45ch; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: var(--accent); animation: var(--animate-caret); }
+
+@keyframes sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes caret { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Richer layer: floating glows, dot grid, glass, gradient borders. */
+@theme inline { --animate-float: float 14s ease-in-out infinite; --animate-float-slow: float 22s ease-in-out infinite reverse; }
+.dot-grid { background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, black, transparent 75%); }
+.glass { background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(14px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -20px color-mix(in srgb, var(--accent) 40%, transparent); }
+.ring-grad { position: relative; }
+.ring-grad::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+@keyframes float { 0%, 100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(3%, 5%, 0) scale(1.1); } }
