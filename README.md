@@ -27,6 +27,12 @@ python evals/run_cases.py             # 18 end-to-end cases against the real pip
 
 ## Architecture
 
+![Architecture: a request travels UI, API, Postgres scope, Qdrant and router, answer, tier, and streams back](docs/architecture.png)
+
+Green is deterministic code, blue is data stores, orange is LLM calls. The numbered boxes are the order a question takes. The live version is the second page of the walkthrough app (`/walkthrough`): run a question and each stage lights up as the server reports it. The same flow bar sits above every answer in the search UI.
+
+Text version:
+
 ```mermaid
 flowchart LR
     UI["Next.js UI<br/>pickers, streaming answer,<br/>thought trace, sources"] -->|"POST /search (SSE)"| API["FastAPI"]

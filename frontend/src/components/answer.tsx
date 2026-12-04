@@ -7,6 +7,7 @@ import { abs } from "@/lib/api";
 import type { Turn } from "@/hooks/useSearchSession";
 import { useTypewriter } from "@/hooks/useTypewriter";
 import { Skeleton } from "./ui";
+import { FlowTracker } from "./flow";
 
 const flow = { type: "spring", stiffness: 260, damping: 30, mass: 0.9 } as const;
 
@@ -121,6 +122,7 @@ export function TurnView({ turn }: { turn: Turn }) {
   return (
     <motion.article layout="position" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={flow} className="space-y-4">
       <div className="flex justify-end"><p className="grad max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-accent/25">{turn.query}</p></div>
+      <FlowTracker turn={turn} />
       <ThoughtTrace turn={turn} />
       <AnimatePresence mode="wait" initial={false}>
         {turn.status === "error" ? (

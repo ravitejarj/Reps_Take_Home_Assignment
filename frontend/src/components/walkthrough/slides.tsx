@@ -1,5 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { useSearchSession } from "@/hooks/useSearchSession";
+import { flowState, type StageId, type StageStatus } from "@/lib/flow";
 import { motion } from "framer-motion";
 import { ArrowRight, Ban, Brain, Check, Database, Globe, Layers, Lightbulb, Lock, SearchX, Server, ShieldCheck, Sparkles, X } from "lucide-react";
 import rules from "@/lib/rules.json";
@@ -45,35 +47,96 @@ function Task() {
 }
 
 /* 2 */
+type NodeKind = "plain" | "det" | "llm" | "store";
+const KIND_STYLE: Record<NodeKind, { stroke: string; fill: string }> = {
+  plain: { stroke: "var(--muted)", fill: "var(--surface)" },
+  det: { stroke: "#10b981", fill: "color-mix(in srgb, #10b981 9%, var(--surface))" },
+  llm: { stroke: "#f97316", fill: "color-mix(in srgb, #f97316 10%, var(--surface))" },
+  store: { stroke: "#0ea5e9", fill: "color-mix(in srgb, #0ea5e9 9%, var(--surface))" },
+};
+const NODES: { x: number; y: number; kind: NodeKind; n?: string; t: string; d: string }[] = [
+  { x: 10, y: 172, kind: "plain", t: "Next.js UI", d: "pickers, streaming answer, trace, sources" },
+  { x: 250, y: 172, kind: "plain", t: "FastAPI", d: "POST /search, streams SSE events" },
+  { x: 500, y: 20, kind: "store", n: "1", t: "PostgreSQL scope", d: "allowed plays, assets, own recordings" },
+  { x: 500, y: 172, kind: "store", n: "2", t: "Qdrant hybrid search", d: "filter: company AND allowed assets" },
+  { x: 500, y: 324, kind: "llm", n: "2", t: "Router (Gemini)", d: "scoped | general | out of scope" },
+  { x: 770, y: 248, kind: "llm", n: "3", t: "Answer (Gemini)", d: "evidence only, [E#] cites, NO_ANSWER" },
+  { x: 770, y: 96, kind: "det", n: "4", t: "Tier by code", d: "grounded, general, no results, refusal" },
+];
+const EDGES: { d: string; dash?: boolean; delay: number; color: string }[] = [
+  { d: "M200,210 L250,210", delay: 0, color: "#10b981" },
+  { d: "M440,198 C470,198 470,58 500,58", delay: 0.4, color: "#10b981" },
+  { d: "M440,210 L500,210", delay: 0.9, color: "#10b981" },
+  { d: "M440,222 C470,222 470,362 500,362", delay: 0.9, color: "#f97316" },
+  { d: "M690,210 C730,210 730,278 770,278", delay: 1.5, color: "#0ea5e9" },
+  { d: "M690,362 C730,362 730,298 770,298", delay: 1.8, color: "#f97316" },
+  { d: "M865,248 L865,172", delay: 2.4, color: "#f97316" },
+  { d: "M865,96 C865,24 105,24 105,172", delay: 3, color: "#10b981" },
+  { d: "M595,96 L595,172", dash: true, delay: 1.2, color: "#0ea5e9" },
+];
+const NODE_STAGE: Record<string, StageId | "ui" | "api"> = {
+  "Next.js UI": "ui", FastAPI: "api", "PostgreSQL scope": "scope", "Qdrant hybrid search": "retrieve",
+  "Router (Gemini)": "route", "Answer (Gemini)": "answer", "Tier by code": "tier",
+};
+const EDGE_TO: (StageId | "ui" | "api")[] = ["api", "scope", "retrieve", "route", "answer", "answer", "tier", "ui", "retrieve"];
+const SAMPLES = ["What is the dosing for Zaloric?", "How do I handle price objections?", "Show me the GridMaster PUE table", "Tell me a joke"];
+
 function Architecture() {
-  const box = (I: typeof Server, t: string, d: string, tone: string) => (
-    <div className="card flex items-start gap-3 p-4"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white ${tone}`}><I className="h-5 w-5" /></span>
-      <div><p className="font-semibold">{t}</p><p className="text-xs text-muted">{d}</p></div></div>
-  );
+  const { turns, ask, busy } = useSearchSession("f3g4-502");   // Belinda, Veldra: a real user, a real request
+  const turn = turns[0];
+  const flow = flowState(turn);
+  const [q, setQ] = useState(SAMPLES[0]);
+  const stat = (k: StageId | "ui" | "api"): StageStatus => {
+    if (!turn) return "pending";
+    if (k === "ui") return turn.status === "done" ? "done" : "pending";
+    if (k === "api") return flow.running ? "active" : "done";
+    return flow.status[k];
+  };
+  const tierLabel = turn?.tier ? ({ grounded: "grounded answer", general: "general sales", no_results: "no results", out_of_scope: "out of scope" } as const)[turn.tier] : null;
   return (
-    <div className="grid h-full content-center gap-6">
-      <Title kicker="2 · Architecture" title="Router pattern. The database decides access, the LLM only phrases."
-        sub={pipeline.principle} />
-      <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr]">
-        <div className="space-y-3">
-          {box(Globe, "Next.js UI", "Company then user picker, streaming answer, thought trace, source cards", "bg-linear-to-br from-emerald-600 to-lime-400")}
-          {box(Server, "FastAPI + SSE", "trace, tier, token, citations, final events", "bg-linear-to-br from-teal-600 to-cyan-400")}
-          {box(Database, "PostgreSQL", "Source of truth for who may see what. Composite FKs, quarantine table", "bg-linear-to-br from-sky-600 to-blue-400")}
-          {box(Layers, "Qdrant", "Vectors with a mandatory filter: company AND allowed assets", "bg-linear-to-br from-rose-600 to-orange-400")}
-          {box(Brain, "Gemini", "Embeddings, router, streamed answer (swappable by env)", "bg-linear-to-br from-orange-500 to-amber-400")}
-        </div>
-        <ol className="card divide-y divide-line">
-          {pipeline.flow.map((s, i) => (
-            <li key={s.id} className="flex gap-3 p-3.5">
-              <span className="grad grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold text-white">{i + 1}</span>
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">{s.name}
-                  <Pill tone={s.deterministic ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}>{s.deterministic ? "deterministic" : "LLM"}</Pill>
-                  <span className="text-xs font-normal text-muted">{s.by} · {s.ms} ms</span></p>
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted">{s.what}</p>
-              </div>
-            </li>))}
-        </ol>
+    <div className="grid h-full grid-rows-[auto_1fr_auto_auto] gap-3">
+      <Title kicker="2 · Architecture" title="Ask a question and watch it travel." />
+      <div className="card min-h-0 p-2">
+        <svg viewBox="0 0 1000 420" className="h-full w-full" role="img" aria-label="Architecture diagram: UI, FastAPI, Postgres scope, Qdrant search, router and answer LLM calls, tier chosen by code, streamed back to the UI">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)" /></marker></defs>
+          {EDGES.map((e, i) => {
+            const to = stat(EDGE_TO[i]);
+            const lit = turn && (to === "active" || to === "done");
+            return (
+              <g key={i} opacity={turn && to === "skipped" ? 0.25 : 1}>
+                <path d={e.d} fill="none" stroke={lit ? e.color : "var(--line)"} strokeWidth={lit ? 3.5 : 2.5} strokeDasharray={e.dash ? "5 5" : undefined} markerEnd="url(#arr)" style={{ transition: "stroke 0.4s, stroke-width 0.4s" }} />
+                {(!turn || to === "active") && <circle r={turn ? 7 : 5} fill={e.color}><animateMotion dur={turn ? "1.1s" : "3.6s"} begin={turn ? "0s" : `${e.delay}s`} repeatCount="indefinite" path={e.d} /></circle>}
+              </g>
+            );
+          })}
+          <text x="480" y="14" textAnchor="middle" className="fill-muted" fontSize="11">server-sent events stream back: trace, tier, token, citations, final</text>
+          <text x="603" y="138" fontSize="10" className="fill-muted">allowed ids</text>
+          {NODES.map((n) => {
+            const st = KIND_STYLE[n.kind], ns = stat(NODE_STAGE[n.t]);
+            const dim = turn && (ns === "skipped" || ns === "pending");
+            return (
+              <g key={n.t} opacity={dim ? 0.4 : 1} style={{ transition: "opacity 0.4s" }}>
+                {ns === "active" && <rect x={n.x - 4} y={n.y - 4} width="198" height="84" rx="17" fill="none" stroke={st.stroke} strokeWidth="3" opacity="0.5"><animate attributeName="opacity" values="0.15;0.7;0.15" dur="1s" repeatCount="indefinite" /></rect>}
+                <rect x={n.x} y={n.y} width="190" height="76" rx="14" fill={st.fill} stroke={st.stroke} strokeWidth={ns === "active" || ns === "done" ? 3 : 2} />
+                {n.n && <><circle cx={n.x + 22} cy={n.y + 22} r="11" fill={st.stroke} /><text x={n.x + 22} y={n.y + 26} textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">{n.n}</text></>}
+                <text x={n.x + (n.n ? 42 : 16)} y={n.y + 27} fontSize="14" fontWeight="600" className="fill-ink">{n.t}</text>
+                <text x={n.x + 16} y={n.y + 52} fontSize="10.5" className="fill-muted">{n.d}</text>
+                {turn && ns === "done" && <><circle cx={n.x + 174} cy={n.y + 18} r="9" fill="#10b981" /><path d={`M${n.x + 169.5},${n.y + 18} l3.5,3.5 l6,-7`} stroke="#fff" strokeWidth="2" fill="none" /></>}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); if (!busy && q.trim()) ask(q); }} className="flex flex-wrap items-center gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Question to run" className="card min-w-0 flex-1 !rounded-full px-4 py-2 text-sm outline-none focus:!border-accent" />
+        <button type="submit" disabled={busy} className="grad inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-white shadow-md disabled:opacity-50"><Sparkles className="h-4 w-4" />{busy ? "Running…" : "Run it"}</button>
+        {SAMPLES.slice(1).map((x) => <button type="button" key={x} onClick={() => setQ(x)} className="hidden rounded-full border border-line px-3 py-1.5 text-xs text-muted hover:border-accent hover:text-ink lg:block">{x}</button>)}
+      </form>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
+        {([["det", "deterministic code"], ["store", "data stores"], ["llm", "LLM call"]] as [NodeKind, string][]).map(([k, l]) => (
+          <span key={k} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: KIND_STYLE[k].stroke }} />{l}</span>))}
+        {tierLabel ? <span className="font-medium text-ink">Result: {tierLabel}{turn?.timings?.total_ms ? ` in ${(turn.timings.total_ms / 1000).toFixed(1)}s` : ""}. Skipped stages stay dim.</span>
+          : <span>Press Run it: the real request lights up each stage as the server reports it. Access never depends on the LLM.</span>}
       </div>
     </div>
   );
