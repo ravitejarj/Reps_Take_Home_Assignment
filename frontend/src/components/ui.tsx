@@ -54,7 +54,7 @@ export function Header({ crumbs = [], right }: { crumbs?: Crumb[]; right?: React
             {c.href ? <Link href={c.href} className="hover:text-ink">{c.label}</Link> : <span className="text-ink">{c.label}</span>}
           </span>
         ))}
-        <div className="ml-auto flex items-center gap-1">{right}<ThemeToggle /></div>
+        <div className="ml-auto flex items-center gap-1">{right}<Link href="/walkthrough" className="hidden rounded-md px-2.5 py-1.5 text-xs text-muted transition hover:bg-surface-2 hover:text-ink sm:block">Walkthrough</Link><Link href="/explain" className="hidden rounded-md px-2.5 py-1.5 text-xs font-medium text-accent-fg transition hover:bg-surface-2 sm:block">Explain mode</Link><ThemeToggle /></div>
       </div>
     </motion.header>
   );

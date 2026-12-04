@@ -11,7 +11,7 @@ cp .env.example .env        # add your Gemini key to GEMINI_API_KEY
 docker compose up --build
 ```
 
-App: http://127.0.0.1:3000 · API docs: http://127.0.0.1:8000/docs · Prometheus: http://127.0.0.1:9090 · Walkthrough (architecture, live run, results): http://127.0.0.1:3000/walkthrough
+App: http://127.0.0.1:3000 · API docs: http://127.0.0.1:8000/docs · Prometheus: http://127.0.0.1:9090 · Walkthrough (architecture, live run, results): http://127.0.0.1:3000/walkthrough · Explain mode (step-by-step talking points): http://127.0.0.1:3000/explain
 
 The first start loads the data and embeds the documents (a few minutes on the Gemini free tier). Later starts take seconds. Use `127.0.0.1`, not `localhost` (on Windows `localhost` adds about 2 s).
 
