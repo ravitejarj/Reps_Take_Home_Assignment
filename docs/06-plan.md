@@ -5,7 +5,7 @@
 > add a line to the **Progress Log** at the bottom, and update **Current Status**.
 
 ## Current Status
-- **Current step:** Step 6 almost done (6.3 eval re-run and GitHub push left). Then Step 7: walkthrough web app.
+- **Current step:** Steps 1 to 7 done and pushed. Left: re-run evals for final numbers, record walkthrough video.
 - **Last updated:** 2026-12-03
 - **Blocked on:** nothing. Gemini key works (embeddings 3072 dims; chat model gemini-3.5-flash-lite).
 - **Data location:** originals in `Task/`, working copy in `data/` (found; no longer blocked)
@@ -145,3 +145,4 @@ Horizontal pages, Next/Back buttons plus arrow keys, progress bar, no vertical s
 - 2026-12-03: **Step 5 done.** Next.js 16 + Tailwind 4 + Framer Motion UI in `frontend/`. Screens: `/` (company cards + four-outcome explainer), `/company/[id]` (person picker with filter and search), `/search/[userId]` (access panel, search box, suggestion chips, streaming answer with typewriter, collapsible thought trace, tier banners, `[E#]` chips that scroll to source cards, thumbnails, PDF deep links, latency badge). Per-company accent themes, light/dark. `npm run build` passes; Playwright screenshots show no console errors. Real user ids look like `f3g4-502` (not usernames).
 - 2026-12-03: Step 5 UI redone as a minimalist design at the user's request (flat, neutral, one quiet accent per company, fine grain texture, spring-based animations: staggered rise-in, flowing accordions and turns). Screenshots show no console errors; out-of-scope refusal verified in the UI.
 - 2026-12-03: **Step 6 mostly done.** `backend/Dockerfile`, `frontend/Dockerfile` (standalone Next build, API URL baked at build time), `.dockerignore`, `docker-compose.yml` (api + frontend + postgres + qdrant), `scripts/bootstrap.py` (idempotent: loads Postgres and indexes Qdrant only when empty). Verified: normal start (existing volumes) in seconds; **fresh install on empty volumes** loaded data, embedded 237 chunks in 106 s and answered a grounded query. README written (reasoning, rejected alternatives, production changes, bonus approaches, AI usage). Left: re-run evals for final numbers (6.3), push to GitHub after checking `.env` is not included.
+- 2026-12-03: **Step 7 done.** `/walkthrough`: 7 horizontal slides (task, architecture, security, guardrails, live demo embed, results and latency, production and next steps) with Back/Next, arrow keys, no page scroll at 1280x720; reads the saved JSON files. Pushed to https://github.com/ravitejarj/Reps_Take_Home_Assignment (secret scan clean, `.env` excluded, duplicate `Task/` data folders not committed).
