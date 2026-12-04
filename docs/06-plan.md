@@ -5,7 +5,7 @@
 > add a line to the **Progress Log** at the bottom, and update **Current Status**.
 
 ## Current Status
-- **Current step:** Steps 1 to 7 done and pushed. Left: re-run evals for final numbers, record walkthrough video.
+- **Current step:** Steps 1 to 7 done and pushed; evals re-run (18/18). Left: record walkthrough video.
 - **Last updated:** 2026-12-03
 - **Blocked on:** nothing. Gemini key works (embeddings 3072 dims; chat model gemini-3.5-flash-lite).
 - **Data location:** originals in `Task/`, working copy in `data/` (found; no longer blocked)
@@ -97,7 +97,7 @@ Make sure token streaming is visibly token-by-token (no buffering by proxies).
 ## Step 6: Docker, tests and README
 - [x] 6.1 Dockerfile(s) + `docker-compose.yml` (api, frontend, postgres, qdrant), one-command start
 - [x] 6.2 `.env.example` (no real keys; `.env` in `.gitignore`)
-- [ ] 6.3 Automated run of all PDF test cases (1.1 to 4.3) -> save `results.json` (pass/fail + latency)
+- [x] 6.3 Automated run of all PDF test cases (1.1 to 4.3) -> save `results.json` (pass/fail + latency)
 - [x] 6.4 README: component reasoning, rejected alternatives (e.g. Postgres vs Oracle), production changes, AI-usage notes (1 to 2 prompts)
 - [ ] 6.5 README bonus section (describe only): recommendations, rich citations, feedback / Verified Truth store, conflict resolution, prompt refinement, eval (retrieval accuracy, faithfulness)
 - [ ] 6.6 Record walkthrough video; push to GitHub
@@ -146,3 +146,4 @@ Horizontal pages, Next/Back buttons plus arrow keys, progress bar, no vertical s
 - 2026-12-03: Step 5 UI redone as a minimalist design at the user's request (flat, neutral, one quiet accent per company, fine grain texture, spring-based animations: staggered rise-in, flowing accordions and turns). Screenshots show no console errors; out-of-scope refusal verified in the UI.
 - 2026-12-03: **Step 6 mostly done.** `backend/Dockerfile`, `frontend/Dockerfile` (standalone Next build, API URL baked at build time), `.dockerignore`, `docker-compose.yml` (api + frontend + postgres + qdrant), `scripts/bootstrap.py` (idempotent: loads Postgres and indexes Qdrant only when empty). Verified: normal start (existing volumes) in seconds; **fresh install on empty volumes** loaded data, embedded 237 chunks in 106 s and answered a grounded query. README written (reasoning, rejected alternatives, production changes, bonus approaches, AI usage). Left: re-run evals for final numbers (6.3), push to GitHub after checking `.env` is not included.
 - 2026-12-03: **Step 7 done.** `/walkthrough`: 7 horizontal slides (task, architecture, security, guardrails, live demo embed, results and latency, production and next steps) with Back/Next, arrow keys, no page scroll at 1280x720; reads the saved JSON files. Pushed to https://github.com/ravitejarj/Reps_Take_Home_Assignment (secret scan clean, `.env` excluded, duplicate `Task/` data folders not committed).
+- 2026-12-03: Evals re-run: 18/18 pass. Latency slower than the first run (total median 7.1 s, p90 12.8 s) because of the free-tier API; our own stages unchanged (retrieval about 0.37 s). Walkthrough data and README updated.

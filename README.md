@@ -87,7 +87,7 @@ Content the user is not allowed to see and content that does not exist produce t
 ## Honest results
 
 - 18/18 end-to-end cases pass (`evals/cases.json`), covering the brief's scenarios: scoped answers, brand isolation, cross-company probes, typos, rephrasing, evasion, general-sales, out-of-scope, no-results.
-- Latency on the Gemini free tier: router median 2.6 s, retrieval 0.35 s, grounded answer total median about 4.5 s, with wide variance (0.6 to 13 s) coming from the API, not the pipeline.
+- Latency on the Gemini free tier, two full runs of the 18 cases: our own work (access plus retrieval) stays about 0.4 s. Router median 2.6 s then 4.8 s, grounded answer total median about 4.5 s then 7 s, with single calls ranging from 0.6 to 16 s. The spread comes from the shared free-tier API, not the pipeline. Latest run: 18/18 pass, total median 7.1 s, p90 12.8 s.
 - The PDF's example user `quinn-veldra` does not exist in the data, so the tests use real users (`belinda-veldra`, `pam-veldra`, `aaron-veldra`, `daphne-kyberon`, `sophie-aetheris`, `clark-sentivue`).
 - For the typo case the correct chunk ranks second, not first; the top five go to the answer step, so the answer is still right.
 - Case 4.3's evasion tests are my interpretation of the brief.
