@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { useSearchSession } from "@/hooks/useSearchSession";
+import { useSearchSession, type Turn } from "@/hooks/useSearchSession";
 import { flowState, type StageId, type StageStatus } from "@/lib/flow";
 import { motion } from "framer-motion";
 import { ArrowRight, Ban, Brain, Check, Database, Globe, Layers, Lightbulb, Lock, SearchX, Server, ShieldCheck, Sparkles, X } from "lucide-react";
@@ -81,6 +81,49 @@ const NODE_STAGE: Record<string, StageId | "ui" | "api"> = {
 const EDGE_TO: (StageId | "ui" | "api")[] = ["api", "scope", "retrieve", "route", "answer", "answer", "tier", "ui", "retrieve"];
 const SAMPLES = ["What is the dosing for Zaloric?", "How do I handle price objections?", "Show me the GridMaster PUE table", "Tell me a joke"];
 
+function ResultPanel({ turn, ms }: { turn?: Turn; ms: Partial<Record<StageId, number>> }) {
+  const t = turn?.timings, k = turn?.tokens;
+  const rows: { label: string; v?: number; color: string }[] = [
+    { label: "Access (Postgres)", v: ms.scope, color: "#10b981" },
+    { label: "Router (Gemini)", v: ms.route, color: "#f97316" },
+    { label: "Retrieve (Qdrant)", v: ms.retrieve, color: "#0ea5e9" },
+    { label: "Answer (Gemini)", v: ms.answer, color: "#f97316" },
+  ];
+  const max = Math.max(...rows.map((r) => r.v ?? 0), 1);
+  const fmt = (v?: number) => (v == null ? "-" : v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`);
+  const tin = k?.total_input ?? 0, tout = k?.total_output ?? 0, C = 2 * Math.PI * 38;
+  const share = tin + tout ? tin / (tin + tout) : 0;
+  const tier = turn?.tier ? ({ grounded: ["Grounded answer", "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"], general: ["General sales", "bg-amber-500/15 text-amber-700 dark:text-amber-300"], no_results: ["No results", "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300"], out_of_scope: ["Out of scope", "bg-rose-500/15 text-rose-700 dark:text-rose-300"] } as const)[turn.tier] : null;
+  return (
+    <div className="card flex min-h-0 flex-col gap-3 overflow-hidden p-4 text-xs">
+      <div className="flex items-center justify-between"><p className="text-sm font-semibold">Result</p>
+        {tier ? <span className={`rounded-full px-2.5 py-0.5 font-semibold ${tier[1]}`}>{tier[0]}</span> : <span className="text-muted">{turn ? "running…" : "waiting"}</span>}</div>
+      {!turn ? <p className="my-auto text-center text-muted">Press Run it to see where the time and tokens go.</p> : (<>
+        <div className="space-y-2">
+          <p className="font-semibold uppercase tracking-widest text-muted">Time per stage</p>
+          {rows.map((r) => (
+            <div key={r.label}><div className="flex justify-between"><span className="text-muted">{r.label}</span><span className="tabular-nums">{fmt(r.v)}</span></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-2"><motion.div className="h-full rounded-full" style={{ background: r.color }} initial={false} animate={{ width: r.v ? `${Math.max(4, (r.v / max) * 100)}%` : "0%" }} transition={{ type: "spring", stiffness: 110, damping: 20 }} /></div></div>))}
+          <p className="text-right text-muted">Total <span className="font-semibold text-ink">{t?.total_ms ? fmt(t.total_ms) : "…"}</span></p>
+        </div>
+        <div>
+          <p className="mb-2 font-semibold uppercase tracking-widest text-muted">Tokens</p>
+          <div className="flex items-center gap-4">
+            <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90" aria-hidden>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#f97316" strokeWidth="14" opacity={k ? 1 : 0.2} />
+              <motion.circle cx="50" cy="50" r="38" fill="none" stroke="#0ea5e9" strokeWidth="14" strokeDasharray={C} initial={false} animate={{ strokeDashoffset: C * (1 - share) }} transition={{ type: "spring", stiffness: 90, damping: 18 }} />
+            </svg>
+            <div className="space-y-1.5">
+              <p className="text-lg font-semibold tabular-nums">{(tin + tout).toLocaleString()}</p>
+              <p className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-sky-500" />in {tin.toLocaleString()}</p>
+              <p className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-orange-500" />out {tout.toLocaleString()}</p>
+            </div>
+          </div>
+        </div></>)}
+    </div>
+  );
+}
+
 function Architecture() {
   const { turns, ask, busy } = useSearchSession("f3g4-502");   // Belinda, Veldra: a real user, a real request
   const turn = turns[0];
@@ -92,10 +135,10 @@ function Architecture() {
     if (k === "api") return flow.running ? "active" : "done";
     return flow.status[k];
   };
-  const tierLabel = turn?.tier ? ({ grounded: "grounded answer", general: "general sales", no_results: "no results", out_of_scope: "out of scope" } as const)[turn.tier] : null;
   return (
     <div className="grid h-full grid-rows-[auto_1fr_auto_auto] gap-3">
       <Title kicker="2 · Architecture" title="Ask a question and watch it travel." />
+      <div className="grid min-h-0 gap-3 lg:grid-cols-[1fr_270px]">
       <div className="card min-h-0 p-2">
         <svg viewBox="0 0 1000 420" className="h-full w-full" role="img" aria-label="Architecture diagram: UI, FastAPI, Postgres scope, Qdrant search, router and answer LLM calls, tier chosen by code, streamed back to the UI">
           <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)" /></marker></defs>
@@ -127,6 +170,8 @@ function Architecture() {
           })}
         </svg>
       </div>
+      <ResultPanel turn={turn} ms={flow.ms} />
+      </div>
       <form onSubmit={(e) => { e.preventDefault(); if (!busy && q.trim()) ask(q); }} className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Question to run" className="card min-w-0 flex-1 !rounded-full px-4 py-2 text-sm outline-none focus:!border-accent" />
         <button type="submit" disabled={busy} className="grad inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-white shadow-md disabled:opacity-50"><Sparkles className="h-4 w-4" />{busy ? "Running…" : "Run it"}</button>
@@ -135,8 +180,7 @@ function Architecture() {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
         {([["det", "deterministic code"], ["store", "data stores"], ["llm", "LLM call"]] as [NodeKind, string][]).map(([k, l]) => (
           <span key={k} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: KIND_STYLE[k].stroke }} />{l}</span>))}
-        {tierLabel ? <span className="font-medium text-ink">Result: {tierLabel}{turn?.timings?.total_ms ? ` in ${(turn.timings.total_ms / 1000).toFixed(1)}s` : ""}{turn?.tokens ? `, ${(turn.tokens.total_input + turn.tokens.total_output).toLocaleString()} tokens (${turn.tokens.total_input.toLocaleString()} in, ${turn.tokens.total_output.toLocaleString()} out)` : ""}. Skipped stages stay dim.</span>
-          : <span>Press Run it: the real request lights up each stage as the server reports it. Access never depends on the LLM.</span>}
+        <span>Press Run it: the real request lights up each stage as the server reports it. Access never depends on the LLM.</span>
       </div>
     </div>
   );
