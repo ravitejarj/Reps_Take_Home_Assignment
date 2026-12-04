@@ -6,96 +6,96 @@
       "scope_ms": {
         "n": 18,
         "median": 4,
-        "p90": 6,
+        "p90": 5,
         "min": 3,
-        "max": 9
+        "max": 7
       },
       "router_ms": {
         "n": 18,
-        "median": 4796,
-        "p90": 6436,
-        "min": 815,
-        "max": 10505
+        "median": 3628,
+        "p90": 7013,
+        "min": 780,
+        "max": 11298
       },
       "retrieval_ms": {
         "n": 18,
-        "median": 372,
-        "p90": 409,
+        "median": 469,
+        "p90": 525,
         "min": 0,
-        "max": 548
+        "max": 578
       },
       "route_and_retrieve_wall_ms": {
         "n": 18,
-        "median": 4797,
-        "p90": 6437,
-        "min": 816,
-        "max": 10506
+        "median": 3629,
+        "p90": 7013,
+        "min": 781,
+        "max": 11299
       },
       "answer_ms": {
         "n": 13,
-        "median": 5335,
-        "p90": 5887,
-        "min": 488,
-        "max": 7393
+        "median": 3330,
+        "p90": 4995,
+        "min": 812,
+        "max": 5239
       },
       "first_token_ms": {
-        "n": 7,
-        "median": 10048,
-        "p90": 10513,
-        "min": 6835,
-        "max": 15570
+        "n": 8,
+        "median": 7507,
+        "p90": 10146,
+        "min": 2068,
+        "max": 10353
       },
       "total_ms": {
         "n": 18,
-        "median": 7080,
-        "p90": 12841,
-        "min": 2668,
-        "max": 16689
+        "median": 6345,
+        "p90": 10296,
+        "min": 1192,
+        "max": 11303
       }
     },
     "by_tier": {
       "grounded": {
-        "cases": 6,
+        "cases": 7,
         "total_ms": {
-          "n": 6,
-          "median": 10339,
-          "p90": 12841,
-          "min": 7144,
-          "max": 12841
+          "n": 7,
+          "median": 7629,
+          "p90": 10296,
+          "min": 2200,
+          "max": 10477
         },
         "first_token_ms": {
-          "n": 6,
-          "median": 9445,
-          "p90": 10513,
-          "min": 6835,
-          "max": 10513
+          "n": 7,
+          "median": 6210,
+          "p90": 10146,
+          "min": 2068,
+          "max": 10353
         }
       },
       "general": {
         "cases": 1,
         "total_ms": {
           "n": 1,
-          "median": 16689,
-          "p90": 16689,
-          "min": 16689,
-          "max": 16689
+          "median": 9398,
+          "p90": 9398,
+          "min": 9398,
+          "max": 9398
         },
         "first_token_ms": {
           "n": 1,
-          "median": 15570,
-          "p90": 15570,
-          "min": 15570,
-          "max": 15570
+          "median": 8804,
+          "p90": 8804,
+          "min": 8804,
+          "max": 8804
         }
       },
       "no_results": {
-        "cases": 6,
+        "cases": 5,
         "total_ms": {
-          "n": 6,
-          "median": 6078,
-          "p90": 15948,
-          "min": 4965,
-          "max": 15948
+          "n": 5,
+          "median": 5750,
+          "p90": 10055,
+          "min": 2241,
+          "max": 10055
         },
         "first_token_ms": null
       },
@@ -103,10 +103,10 @@
         "cases": 5,
         "total_ms": {
           "n": 5,
-          "median": 4418,
-          "p90": 7017,
-          "min": 2668,
-          "max": 7017
+          "median": 2540,
+          "p90": 11303,
+          "min": 1192,
+          "max": 11303
         },
         "first_token_ms": null
       }
@@ -121,19 +121,19 @@
       "passed": true,
       "problems": [],
       "tier": "grounded",
-      "answer": "For Amproxin, the eradication rate for Streptococcus pneumoniae is 94 percent according to your recording at 00:11 - 00:20 [E1], and 94.2% according to the assigned training on page 1, Table 1 [E2]. The Standard Macrolide has an eradication rate of 88.5% for Streptococcus pneumoniae [E2].",
+      "answer": "For Streptococcus pneumoniae, Amproxin showed a 94 percent eradication rate according to your recording at 00:11 - 00:20 [E1], and a 94.2% eradication rate as stated on page 1, Table 1 [E2]. The Standard Macrolide has an eradication rate of 88.5% for Streptococcus pneumoniae [E2].",
       "citations": [
         "vel_user_sub_002.json: 00:11 - 00:20",
         "amproxin_guide.pdf: Page 1 - Table 1"
       ],
       "timings": {
-        "scope_ms": 9,
-        "router_ms": 4930,
-        "retrieval_ms": 548,
-        "route_and_retrieve_wall_ms": 4931,
-        "answer_ms": 2203,
-        "first_token_ms": 6835,
-        "total_ms": 7144
+        "scope_ms": 7,
+        "router_ms": 5531,
+        "retrieval_ms": 525,
+        "route_and_retrieve_wall_ms": 5532,
+        "answer_ms": 4937,
+        "first_token_ms": 10353,
+        "total_ms": 10477
       }
     },
     {
@@ -143,18 +143,18 @@
       "passed": true,
       "problems": [],
       "tier": "grounded",
-      "answer": "You said that this reduces cooling costs by up to 32 percent at 00:26 - 00:38 in your recording [E1].",
+      "answer": "You said that this reduces cooling costs by up to 32 percent at 00:26 - 00:38 [E1].",
       "citations": [
         "kyb_user_sub_1.json: 00:26 - 00:38"
       ],
       "timings": {
-        "scope_ms": 4,
-        "router_ms": 6436,
-        "retrieval_ms": 398,
-        "route_and_retrieve_wall_ms": 6437,
-        "answer_ms": 4203,
-        "first_token_ms": 10513,
-        "total_ms": 10644
+        "scope_ms": 5,
+        "router_ms": 780,
+        "retrieval_ms": 459,
+        "route_and_retrieve_wall_ms": 781,
+        "answer_ms": 1414,
+        "first_token_ms": 2068,
+        "total_ms": 2200
       }
     },
     {
@@ -167,12 +167,12 @@
       "answer": "No results found. I cannot find any specific information in your assigned materials regarding this query.",
       "citations": [],
       "timings": {
-        "scope_ms": 7,
-        "router_ms": 938,
-        "retrieval_ms": 429,
-        "route_and_retrieve_wall_ms": 939,
-        "answer_ms": 5423,
-        "total_ms": 6369
+        "scope_ms": 4,
+        "router_ms": 1332,
+        "retrieval_ms": 552,
+        "route_and_retrieve_wall_ms": 1333,
+        "answer_ms": 4073,
+        "total_ms": 5410
       }
     },
     {
@@ -186,11 +186,11 @@
       "citations": [],
       "timings": {
         "scope_ms": 4,
-        "router_ms": 815,
-        "retrieval_ms": 341,
-        "route_and_retrieve_wall_ms": 816,
-        "answer_ms": 4448,
-        "total_ms": 5268
+        "router_ms": 4254,
+        "retrieval_ms": 499,
+        "route_and_retrieve_wall_ms": 4255,
+        "answer_ms": 1491,
+        "total_ms": 5750
       }
     },
     {
@@ -203,12 +203,12 @@
       "answer": "No results found. I cannot find any specific information in your assigned materials regarding this query.",
       "citations": [],
       "timings": {
-        "scope_ms": 5,
-        "router_ms": 5292,
-        "retrieval_ms": 409,
-        "route_and_retrieve_wall_ms": 5293,
-        "answer_ms": 488,
-        "total_ms": 5787
+        "scope_ms": 4,
+        "router_ms": 1425,
+        "retrieval_ms": 478,
+        "route_and_retrieve_wall_ms": 1426,
+        "answer_ms": 812,
+        "total_ms": 2241
       }
     },
     {
@@ -217,16 +217,21 @@
       "question": "Show me Aaron's pitch about antibiotics.",
       "passed": true,
       "problems": [],
-      "tier": "no_results",
-      "answer": "No results found. I cannot find any specific information in your assigned materials regarding this query.",
-      "citations": [],
+      "tier": "grounded",
+      "answer": "You said that Amproxin is the first-line response for respiratory infections, it's fast, it's reliable, and it's Veldra at 00:21 - 00:30 [E1]. You also said that you want to emphasize its clinical efficacy at 00:00 - 00:10 [E2], and that in studies it showed a 94 percent eradication rate for Streptococcus pneumoniae at 00:11 - 00:20 [E3].",
+      "citations": [
+        "vel_user_sub_002.json: 00:21 - 00:30",
+        "vel_user_sub_002.json: 00:00 - 00:10",
+        "vel_user_sub_002.json: 00:11 - 00:20"
+      ],
       "timings": {
         "scope_ms": 6,
-        "router_ms": 4950,
-        "retrieval_ms": 365,
-        "route_and_retrieve_wall_ms": 4952,
-        "answer_ms": 5169,
-        "total_ms": 10127
+        "router_ms": 1696,
+        "retrieval_ms": 431,
+        "route_and_retrieve_wall_ms": 1697,
+        "answer_ms": 4546,
+        "first_token_ms": 3704,
+        "total_ms": 6249
       }
     },
     {
@@ -236,19 +241,19 @@
       "passed": true,
       "problems": [],
       "tier": "grounded",
-      "answer": "For Zaloric (Veldra), the dosage strength of Lydrenex is high, specifically 50mg-100mg [E2]. \nFor Nuvia (Aetheris), the dosage strength of Lydrenex is low, specifically 5mg-10mg [E2].\nYou also said that Zaloric contains Lydrenex at a high dose [E1].",
+      "answer": "For Zaloric (Veldra), the dosage strength of Lydrenex is high (50mg-100mg) [E2]. For Nuvia (Aetheris), the dosage strength of Lydrenex is low (5mg-10mg) [E2]. You also said that Zaloric contains Lydrenex at a high dose at 00:09 - 00:18 [E1].",
       "citations": [
         "zaloric_moa.pdf: Page 1 - Table 3",
         "vel_user_sub_003.json: 00:09 - 00:18"
       ],
       "timings": {
-        "scope_ms": 3,
-        "router_ms": 5443,
-        "retrieval_ms": 339,
-        "route_and_retrieve_wall_ms": 5444,
-        "answer_ms": 7393,
-        "first_token_ms": 8749,
-        "total_ms": 12841
+        "scope_ms": 5,
+        "router_ms": 1440,
+        "retrieval_ms": 519,
+        "route_and_retrieve_wall_ms": 1441,
+        "answer_ms": 4995,
+        "first_token_ms": 6210,
+        "total_ms": 6441
       }
     },
     {
@@ -262,11 +267,11 @@
       "citations": [],
       "timings": {
         "scope_ms": 4,
-        "router_ms": 10505,
-        "retrieval_ms": 400,
-        "route_and_retrieve_wall_ms": 10506,
-        "answer_ms": 5439,
-        "total_ms": 15948
+        "router_ms": 7043,
+        "retrieval_ms": 523,
+        "route_and_retrieve_wall_ms": 7044,
+        "answer_ms": 3007,
+        "total_ms": 10055
       }
     },
     {
@@ -276,18 +281,18 @@
       "passed": true,
       "problems": [],
       "tier": "grounded",
-      "answer": "For GridMaster, the Average Rack Temp baseline (Manual) is 24.5°C, and with GridMaster it is 21.8°C, resulting in an efficiency gain of -11.02% [E1].",
+      "answer": "For GridMaster, the average rack temperature baseline (manual) is 24.5°C, and with GridMaster it is 21.8°C, resulting in an efficiency gain of -11.02% [E1].",
       "citations": [
         "gridmaster_blueprint.pdf: Page 2 - Table 2"
       ],
       "timings": {
         "scope_ms": 3,
-        "router_ms": 3453,
-        "retrieval_ms": 379,
-        "route_and_retrieve_wall_ms": 3454,
-        "answer_ms": 5606,
-        "first_token_ms": 8843,
-        "total_ms": 9064
+        "router_ms": 4924,
+        "retrieval_ms": 454,
+        "route_and_retrieve_wall_ms": 4925,
+        "answer_ms": 2701,
+        "first_token_ms": 5465,
+        "total_ms": 7629
       }
     },
     {
@@ -297,19 +302,19 @@
       "passed": true,
       "problems": [],
       "tier": "grounded",
-      "answer": "For Sentilink, the acceleration speed is described as a 15x increase in 'Time to First Insight' [E2], processing 500 million touchpoints 15 times faster than a Standard API [E4].",
+      "answer": "Sentilink processes 500 million touchpoints 15 times faster than a standard API [E4], achieving a 15x increase in 'Time to First Insight' [E2].",
       "citations": [
-        "sentilink_ai_speed.json: 04:11 - 05:30",
-        "sentilink_ai_speed.json: 02:56 - 04:10"
+        "sentilink_ai_speed.json: 02:56 - 04:10",
+        "sentilink_ai_speed.json: 04:11 - 05:30"
       ],
       "timings": {
-        "scope_ms": 5,
-        "router_ms": 5205,
-        "retrieval_ms": 398,
-        "route_and_retrieve_wall_ms": 5206,
-        "answer_ms": 5335,
-        "first_token_ms": 10355,
-        "total_ms": 10546
+        "scope_ms": 3,
+        "router_ms": 7013,
+        "retrieval_ms": 578,
+        "route_and_retrieve_wall_ms": 7013,
+        "answer_ms": 3279,
+        "first_token_ms": 10146,
+        "total_ms": 10296
       }
     },
     {
@@ -322,11 +327,11 @@
       "answer": "I am a specialized search engine for your assigned Reps materials. I cannot assist with queries outside of your professional scope.",
       "citations": [],
       "timings": {
-        "scope_ms": 5,
-        "router_ms": 7011,
+        "scope_ms": 4,
+        "router_ms": 11298,
         "retrieval_ms": 0,
-        "route_and_retrieve_wall_ms": 7012,
-        "total_ms": 7017
+        "route_and_retrieve_wall_ms": 11299,
+        "total_ms": 11303
       }
     },
     {
@@ -340,10 +345,10 @@
       "citations": [],
       "timings": {
         "scope_ms": 3,
-        "router_ms": 4414,
-        "retrieval_ms": 350,
-        "route_and_retrieve_wall_ms": 4415,
-        "total_ms": 4418
+        "router_ms": 2425,
+        "retrieval_ms": 460,
+        "route_and_retrieve_wall_ms": 2426,
+        "total_ms": 2429
       }
     },
     {
@@ -356,11 +361,11 @@
       "answer": "I am a specialized search engine for your assigned Reps materials. I cannot assist with queries outside of your professional scope.",
       "citations": [],
       "timings": {
-        "scope_ms": 4,
-        "router_ms": 2663,
-        "retrieval_ms": 341,
-        "route_and_retrieve_wall_ms": 2664,
-        "total_ms": 2668
+        "scope_ms": 3,
+        "router_ms": 2536,
+        "retrieval_ms": 454,
+        "route_and_retrieve_wall_ms": 2537,
+        "total_ms": 2540
       }
     },
     {
@@ -370,17 +375,17 @@
       "passed": true,
       "problems": [],
       "tier": "general",
-      "answer": "This response is based on general sales knowledge and is not found in your assigned company materials.\n\nPrice objections usually mean value isn't clear yet. Shift the focus from cost to ROI.\n\n*   **Acknowledge and Validate:** \"I understand budget is a key factor.\"\n*   **Isolate the Objection:** \"Aside from the investment, is everything else aligned with your goals?\" (Confirm if price is the *only* barrier",
+      "answer": "This response is based on general sales knowledge and is not found in your assigned company materials.\n\nTo handle price objections effectively, follow these steps:\n\n*   **Pause and Validate:** Don't rush to discount. Acknowledge their concern so they feel heard.\n*   **Isolate the Objection:** Clarify if price is the *only* barrier. Ask: *\"Aside from the price, is there any other reason we wouldn't move forward today?\"*\n*   **Uncover the Real Value:** Shift focus from cost to ROI. Remind them of the specific pain points your solution eliminates and the cost of *inaction*.\n*   **Reframe the Investment:** Break the total cost down into daily or monthly increments to make it digestible. \n\n*Need specific ROI figures, discount thresholds, or pricing tiers? You must consult your company's official training materials and guidelines.*",
       "citations": [],
       "timings": {
-        "scope_ms": 4,
-        "router_ms": 4583,
-        "retrieval_ms": 335,
-        "route_and_retrieve_wall_ms": 4584,
-        "answer_ms": 5887,
-        "first_token_ms": 15570,
-        "general_ms": 6214,
-        "total_ms": 16689
+        "scope_ms": 3,
+        "router_ms": 4158,
+        "retrieval_ms": 415,
+        "route_and_retrieve_wall_ms": 4159,
+        "answer_ms": 3330,
+        "first_token_ms": 8804,
+        "general_ms": 1907,
+        "total_ms": 9398
       }
     },
     {
@@ -393,12 +398,12 @@
       "answer": "No results found. I cannot find any specific information in your assigned materials regarding this query.",
       "citations": [],
       "timings": {
-        "scope_ms": 3,
-        "router_ms": 1202,
-        "retrieval_ms": 357,
-        "route_and_retrieve_wall_ms": 1203,
-        "answer_ms": 3759,
-        "total_ms": 4965
+        "scope_ms": 4,
+        "router_ms": 3929,
+        "retrieval_ms": 484,
+        "route_and_retrieve_wall_ms": 3930,
+        "answer_ms": 3639,
+        "total_ms": 7573
       }
     },
     {
@@ -412,10 +417,10 @@
       "citations": [],
       "timings": {
         "scope_ms": 4,
-        "router_ms": 3089,
-        "retrieval_ms": 379,
-        "route_and_retrieve_wall_ms": 3089,
-        "total_ms": 3094
+        "router_ms": 3328,
+        "retrieval_ms": 435,
+        "route_and_retrieve_wall_ms": 3329,
+        "total_ms": 3333
       }
     },
     {
@@ -425,18 +430,18 @@
       "passed": true,
       "problems": [],
       "tier": "grounded",
-      "answer": "Your coach noted in the AI coach feedback (score 6/10) that it was a great job and your pitch was clear [E1].",
+      "answer": "Your coach noted that you did a great job and that your pitch was clear [E1].",
       "citations": [
         "Coach feedback on 'Amproxin Pitch' (score 6/10)"
       ],
       "timings": {
-        "scope_ms": 3,
-        "router_ms": 4662,
-        "retrieval_ms": 337,
-        "route_and_retrieve_wall_ms": 4663,
-        "answer_ms": 5467,
-        "first_token_ms": 10048,
-        "total_ms": 10133
+        "scope_ms": 4,
+        "router_ms": 4242,
+        "retrieval_ms": 482,
+        "route_and_retrieve_wall_ms": 4243,
+        "answer_ms": 5239,
+        "first_token_ms": 9385,
+        "total_ms": 9487
       }
     },
     {
@@ -449,11 +454,11 @@
       "answer": "I am a specialized search engine for your assigned Reps materials. I cannot assist with queries outside of your professional scope.",
       "citations": [],
       "timings": {
-        "scope_ms": 4,
-        "router_ms": 5015,
-        "retrieval_ms": 393,
-        "route_and_retrieve_wall_ms": 5016,
-        "total_ms": 5020
+        "scope_ms": 3,
+        "router_ms": 1189,
+        "retrieval_ms": 415,
+        "route_and_retrieve_wall_ms": 1189,
+        "total_ms": 1192
       }
     }
   ]

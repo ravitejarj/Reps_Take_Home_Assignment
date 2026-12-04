@@ -11,11 +11,11 @@ cp .env.example .env        # add your Gemini key to GEMINI_API_KEY
 docker compose up --build
 ```
 
-App: http://127.0.0.1:3000 · API docs: http://127.0.0.1:8000/docs · Walkthrough (architecture, live run, results): http://127.0.0.1:3000/walkthrough
+App: http://127.0.0.1:3000 · API docs: http://127.0.0.1:8000/docs · Prometheus: http://127.0.0.1:9090 · Walkthrough (architecture, live run, results): http://127.0.0.1:3000/walkthrough
 
 The first start loads the data and embeds the documents (a few minutes on the Gemini free tier). Later starts take seconds. Use `127.0.0.1`, not `localhost` (on Windows `localhost` adds about 2 s).
 
-Tests: `python -m pytest backend/tests` (38 pass) · `python evals/run_cases.py` (18 end-to-end cases, 18/18 pass).
+Tests: `python -m pytest backend/tests` (48 pass) · `python evals/run_cases.py` (18 end-to-end cases, 18/18 pass).
 
 ## Architecture
 
@@ -53,7 +53,7 @@ Green is deterministic code, blue is data stores, orange is LLM calls. Order of 
 ## Results and honest notes
 
 - 18/18 end-to-end cases pass. Our own steps (access plus retrieval) take about 0.4 s. On the Gemini free tier the model calls dominate: grounded total median about 4.5 to 7 s across two runs, single calls from 0.6 to 16 s.
-- Tokens are recorded per request from Gemini's own counts (router and answer calls). A typical grounded question uses about 1,700 in and 55 out. Embedding calls report no usage, so they are not counted. No Prometheus metrics.
+- Tokens are recorded per request from Gemini's own counts (router and answer calls). A typical grounded question uses about 1,700 in and 55 out. Embedding calls report no usage, so they are not counted. Prometheus metrics are exposed at `/metrics`.
 - The PDF's example user `quinn-veldra` does not exist, so tests use real users. Case 4.3 has no description in the PDF, so the evasion tests are my interpretation.
 - With `minimal` thinking the answer model wrongly refused valid questions. `low` fixed it. Measured, not assumed.
 
@@ -61,13 +61,14 @@ Green is deterministic code, blue is data stores, orange is LLM calls. Order of 
 
 Real auth (user id from a verified token, never the request body) · Postgres row-level security · secrets manager · rate limits and quotas · async ingestion with a review UI for quarantined rows · tracing, dashboards and an audit log · evals in CI that fail on any leak · per-tenant collections or keys for stricter isolation · paid or self-hosted models for stable latency.
 
-## Bonus items (approach only)
+## Bonus items
 
-- **Recommendations:** suggest next plays by scoring unviewed assigned items against the query and the user's weak coach-feedback topics. Already scoped.
-- **Rich citations:** page, table, timestamp, thumbnails and PDF deep links are built. Next: video seek to the timestamp, highlight the quoted sentence.
-- **Feedback loop:** thumbs up/down stored with query, chunk ids and tier; low-rated answers feed a review queue and become new eval cases.
-- **Prompt refinement:** prompts live in `backend/app/llm/prompts.py`; replay logged queries and the eval set against variants and compare pass rate and latency.
-- **Eval metrics:** routing precision/recall per tier, citation correctness, leak rate (must be zero), refusal correctness, p50/p95 latency per stage.
+- **Recommendations (built):** after each answer, "Keep learning" shows related lessons from the user's own scope (via the same scoped hybrid search) and a recording the coach scored 7/10 or lower. `GET /users/{id}/recommendations`.
+- **Rich citations (built):** page, table and timestamp labels, thumbnails, PDF deep links to the cited page, and a transcript viewer that opens at the cited moment with the cited segment highlighted. The dataset has transcripts but no video files, so a real video player with seek is not possible; the transcript viewer is the honest equivalent. Transcripts are scoped like every other file (identical 404 for missing and forbidden).
+- **Feedback loop (built):** thumbs up/down under each answer (`POST /feedback`, table `answer_feedback`). `python scripts/feedback_to_cases.py` turns thumbs-down answers into draft eval cases in `evals/candidates.json` for a human to review. Nothing enters the eval set automatically.
+- **Prompt refinement (built, light):** prompts live in `backend/app/llm/prompts.py` with a `PROMPT_VERSION`. `python evals/run_cases.py --label v2` saves a labelled run, and `python evals/compare_runs.py v1 v2` compares pass rate, leaks, refusals, latency, tokens and which cases changed.
+- **Eval metrics (built):** `evals/metrics.json` per run: routing precision and recall per tier, citation correctness, leak rate (must be zero), refusal correctness, p50/p95 latency, tokens. Latest run: 18/18 pass, 0 leaks, 100% refusal correctness, p50 6.2 s, p95 10.5 s. Caveat: citation correctness is measured on only the 2 cases that specify citations and the leak rate on 4 cases, so a larger eval set is the first thing I would add.
+- **Prometheus metrics (built):** `GET /metrics`, scraped by the `prometheus` service in compose (http://127.0.0.1:9090). Counters for searches by tier and intent, errors, tokens by call and direction, feedback, and a per-stage latency histogram. Labels are fixed small sets, never user ids or query text.
 
 ## AI usage
 

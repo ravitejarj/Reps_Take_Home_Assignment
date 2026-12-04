@@ -1,4 +1,9 @@
-"""All prompts in one place, so they are easy to read, review and tune."""
+"""All prompts in one place, so they are easy to read, review and tune.
+
+PROMPT_VERSION labels eval runs (evals/run_cases.py --label) so two prompt versions can be compared with evals/compare_runs.py.
+"""
+
+PROMPT_VERSION = "v1"
 
 INTENTS = ["scoped_search", "general_sales", "out_of_scope"]
 

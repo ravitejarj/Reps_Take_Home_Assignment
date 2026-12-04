@@ -40,3 +40,9 @@ Typewriter smoothing is a UI choice: tokens arrive in bursts, so the UI can reve
 `backend/tests/test_api.py` (9 tests, no LLM): health, companies, users (active only, access first), unknown company, validation, suggestions, PDF and thumbnail scoping, ghost user, SSE framing.
 Live check: the stream delivers trace, tier, tokens, citations and final in order; first byte 0.27 s (curl); PDF link opens for an in-scope user and returns 404 for another company's asset.
 - `final` also carries `tokens`: `{router, answer: {input, output, thinking}, total_input, total_output}` (Gemini usage counts; embeddings not included).
+
+## Bonus endpoints
+- `GET /metrics`: Prometheus text format (fixed labels only).
+- `GET /assets/{id}/transcript?user_id=`: transcript segments, only inside the user's scope (identical 404 otherwise).
+- `GET /users/{id}/recommendations?query=&exclude=`: related lessons (scoped hybrid search) and a low-scored recording.
+- `POST /feedback` `{user_id, query, tier, helpful, comment?, citations[]}`: stored in `answer_feedback`. `GET /feedback/summary`: counts only.

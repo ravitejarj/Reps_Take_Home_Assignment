@@ -39,3 +39,10 @@ export async function getJson<T>(path: string): Promise<T> {
   return res.json();
 }
 export const abs = (rel: string) => `${API}${rel}`;
+
+export async function postJson(path: string, body: unknown): Promise<void> {
+  const res = await fetch(`${API}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`${res.status}`);
+}
+export interface Recommendation { kind: "related" | "practice"; title: string; reason: string; asset_id: string | null; thumbnail_url: string | null }
+export interface Transcript { file_name: string; type: string; segments: { start: string; end: string; text: string; speaker?: string }[] }

@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.core import media
+from app.core import media, metrics
 from app.db.connection import connect
 from app.db.permissions import get_allowed_scope
 from app.pipeline.search import run_search
@@ -144,8 +144,13 @@ def _stream(user_id: str, query: str) -> Iterator[str]:
                     ev = {**ev, "items": [_enrich_citation(c, user_id) for c in ev["items"]]}
                 elif ev["type"] == "final":
                     ev = {**ev, "citations": [_enrich_citation(c, user_id) for c in ev["citations"]]}
+                if ev["type"] == "final":
+                    metrics.observe_final(ev)
+                elif ev["type"] == "error":
+                    metrics.ERRORS.inc()
                 yield _sse(ev)
-    except Exception as e:   # never leave the browser hanging or leak internals: end the stream with a generic error event
+    except Exception as e:
+        metrics.ERRORS.inc()   # never leave the browser hanging or leak internals: end the stream with a generic error event
         yield _sse({"type": "error", "message": "Something went wrong while searching. Please try again."})
         print(f"search failed: {type(e).__name__}: {e}")
 

@@ -8,6 +8,7 @@ import type { Turn } from "@/hooks/useSearchSession";
 import { useTypewriter } from "@/hooks/useTypewriter";
 import { Skeleton } from "./ui";
 import { FlowTracker } from "./flow";
+import { FeedbackBar, Recommendations } from "./extras";
 
 const flow = { type: "spring", stiffness: 260, damping: 30, mass: 0.9 } as const;
 
@@ -77,7 +78,7 @@ function ThoughtTrace({ turn }: { turn: Turn }) {
   );
 }
 
-function SourceCard({ c, n, active, i }: { c: Citation; n: number; active: boolean; i: number }) {
+function SourceCard({ c, n, active, i, onTranscript }: { c: Citation; n: number; active: boolean; i: number; onTranscript: (c: Citation) => void }) {
   const Icon = c.source === "feedback" ? MessageSquareQuote : c.kind === "segment" ? Film : c.kind === "image" ? ImageIcon : FileText;
   const tag = c.source === "feedback" ? "Your coach" : c.source === "submission" ? "Your recording" : null;
   const inner = (
@@ -90,6 +91,7 @@ function SourceCard({ c, n, active, i }: { c: Citation; n: number; active: boole
         <p className="flex items-center gap-2 text-sm font-medium"><span className="grad grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full text-[10px] font-semibold text-white">{n}</span><span className="truncate">{c.title}</span></p>
         <p className="mt-0.5 text-xs text-accent-fg">{c.label}</p>
         <p className="mt-1 line-clamp-2 text-xs text-muted">{c.snippet}</p>
+        {c.kind === "segment" && <button onClick={() => onTranscript(c)} className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent-fg transition hover:bg-accent hover:text-white"><Film className="h-3 w-3" />Open transcript at {c.citation.start}</button>}
         {(tag || c.brands.length > 0) && <p className="mt-1.5 text-[10px] uppercase tracking-wider text-muted">{[tag, ...c.brands].filter(Boolean).join(" · ")}</p>}
       </div>
     </>
@@ -110,7 +112,7 @@ function Latency({ t, k }: { t?: Timings; k?: Tokens }) {
   return <p className="mt-5 border-t border-line/70 pt-3 text-xs tabular-nums text-muted"><span className="font-semibold text-ink">{(t.total_ms / 1000).toFixed(1)}s</span>{bits.map(([l, v]) => v ? ` · ${l} ${(v / 1000).toFixed(1)}s` : "")}{used}</p>;
 }
 
-export function TurnView({ turn }: { turn: Turn }) {
+export function TurnView({ turn, userId, onTranscript }: { turn: Turn; userId: string; onTranscript: (c: Citation) => void }) {
   const [active, setActive] = useState<string | null>(null);
   const done = turn.status === "done" || turn.status === "error";
   const shown = useTypewriter(turn.text, done);
@@ -143,9 +145,11 @@ export function TurnView({ turn }: { turn: Turn }) {
       {turn.citations.length > 0 && (
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">Sources · {turn.citations.length}</p>
-          <div className="grid gap-2 md:grid-cols-2">{turn.citations.map((c, i) => <SourceCard key={c.marker} c={c} n={i + 1} i={i} active={active === c.marker} />)}</div>
+          <div className="grid gap-2 md:grid-cols-2">{turn.citations.map((c, i) => <SourceCard key={c.marker} c={c} n={i + 1} i={i} active={active === c.marker} onTranscript={onTranscript} />)}</div>
         </div>
       )}
+      {done && turn.status === "done" && <FeedbackBar userId={userId} turn={turn} />}
+      <Recommendations userId={userId} turn={turn} />
     </motion.article>
   );
 }

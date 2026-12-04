@@ -1,5 +1,5 @@
 # Whole system: docker compose up --build
-#   frontend http://127.0.0.1:3000   api http://127.0.0.1:8000/docs   postgres :5432   qdrant :6333
+#   frontend http://127.0.0.1:3000   api http://127.0.0.1:8000/docs   metrics http://127.0.0.1:9090   postgres :5432   qdrant :6333
 # Secrets come from .env (copy .env.example). Inside the network the api reaches the databases by service name.
 services:
   api:
@@ -51,6 +51,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      - api
 
   qdrant:
     image: qdrant/qdrant:latest

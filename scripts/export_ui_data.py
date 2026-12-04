@@ -35,3 +35,8 @@ out = {
 dest = ROOT / "frontend" / "src" / "lib" / "test-results.json"
 dest.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 print(f"wrote {dest.relative_to(ROOT)}: {out['passed']}/{out['total']} passed; total_ms median {out['latency']['stages']['total_ms']['median']}")
+
+metrics = ROOT / "evals" / "metrics.json"
+if metrics.exists():
+    (ROOT / "frontend" / "src" / "lib" / "eval-metrics.json").write_text(metrics.read_text(encoding="utf-8"), encoding="utf-8")
+    print("wrote frontend/src/lib/eval-metrics.json")

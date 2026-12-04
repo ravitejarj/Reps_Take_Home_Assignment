@@ -9,6 +9,7 @@ import model from "@/lib/data-model.json";
 import quality from "@/lib/data-quality.json";
 import pipeline from "@/lib/pipeline.json";
 import results from "@/lib/test-results.json";
+import evalMetrics from "@/lib/eval-metrics.json";
 
 const Title = ({ kicker, title, sub }: { kicker: string; title: ReactNode; sub?: string }) => (
   <div>
@@ -292,6 +293,16 @@ function Results() {
               <div key={t} className="flex justify-between border-b border-line/60 py-1"><span>{t.replace("_", " ")} <span className="text-muted">({v.cases} cases)</span></span><span className="tabular-nums">{sec(v.total_ms.median)} median</span></div>))}
           </div>
         </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-5">
+        {[
+          ["Leak rate", `${evalMetrics.leak_rate.leaks}/${evalMetrics.leak_rate.checked}`, "must be zero", "text-emerald-600 dark:text-emerald-300"],
+          ["Citation correctness", `${Math.round((evalMetrics.citation_correctness.rate ?? 0) * 100)}%`, `${evalMetrics.citation_correctness.cases} cases`, "text-emerald-600 dark:text-emerald-300"],
+          ["Refusal correctness", `${Math.round((evalMetrics.refusal_correctness.rate ?? 0) * 100)}%`, `${evalMetrics.refusal_correctness.cases} cases`, "text-emerald-600 dark:text-emerald-300"],
+          ["Latency p50 / p95", `${sec(evalMetrics.latency_ms.p50 ?? 0)} / ${sec(evalMetrics.latency_ms.p95 ?? 0)}`, "per question", "text-sky-600 dark:text-sky-300"],
+          ["Tokens", `${evalMetrics.tokens.avg_per_question.toLocaleString()}`, "avg per question", "text-orange-600 dark:text-orange-300"],
+        ].map(([l, v, d, c]) => (
+          <div key={l} className="card p-3 text-center"><p className={`text-lg font-semibold tabular-nums ${c}`}>{v}</p><p className="text-xs font-medium">{l}</p><p className="text-[11px] text-muted">{d}</p></div>))}
       </div>
     </div>
   );

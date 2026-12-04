@@ -6,8 +6,9 @@ import { ArrowUp, Sparkles } from "lucide-react";
 import { AccessPanel, Suggestions } from "@/components/access";
 import { TurnView } from "@/components/answer";
 import { SessionSummary } from "@/components/summary";
+import { TranscriptDrawer } from "@/components/extras";
 import { ErrorNote, Header, ThemeScope } from "@/components/ui";
-import { getJson, type Profile, type Suggestion } from "@/lib/api";
+import { getJson, type Citation, type Profile, type Suggestion } from "@/lib/api";
 import { useSearchSession } from "@/hooks/useSearchSession";
 import { themeOf } from "@/lib/themes";
 
@@ -17,6 +18,7 @@ export default function SearchPage() {
   const [sugg, setSugg] = useState<Suggestion[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<Citation | null>(null);
   const { turns, ask, clear, busy } = useSearchSession(userId);
   const input = useRef<HTMLInputElement>(null);
 
@@ -47,13 +49,14 @@ export default function SearchPage() {
           <Suggestions items={sugg} onPick={submit} disabled={busy} />
           <LayoutGroup>
             <div className="space-y-12">
-              <AnimatePresence initial={false}>{turns.map((t) => <TurnView key={t.id} turn={t} />)}</AnimatePresence>
+              <AnimatePresence initial={false}>{turns.map((t) => <TurnView key={t.id} turn={t} userId={userId} onTranscript={setOpen} />)}</AnimatePresence>
             </div>
           </LayoutGroup>
           {turns.length === 0 && <p className="pt-6 text-sm text-muted">Answers appear here with the exact page or timestamp they came from.</p>}
         </section>
         <div className="lg:col-span-2 xl:col-span-1 xl:sticky xl:top-24 xl:self-start"><SessionSummary turns={turns} /></div>
       </main>
+      <TranscriptDrawer userId={userId} cite={open} onClose={() => setOpen(null)} />
     </ThemeScope>
   );
 }
