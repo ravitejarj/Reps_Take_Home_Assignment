@@ -1,11 +1,11 @@
-import { API, type Citation, type Tier, type Timings } from "./api";
+import { API, type Citation, type Tier, type Timings, type Tokens } from "./api";
 
 export type StreamEvent =
   | { type: "trace"; id: string; title: string; detail: string; ms: number | null }
   | { type: "tier"; tier: Tier }
   | { type: "token"; text: string }
   | { type: "citations"; items: Citation[] }
-  | { type: "final"; tier: Tier; answer: string; intent: string; citations: Citation[]; timings: Timings }
+  | { type: "final"; tier: Tier; answer: string; intent: string; citations: Citation[]; timings: Timings; tokens?: Tokens }
   | { type: "error"; message: string };
 
 /** POST + server-sent events. EventSource cannot POST, so the stream is read with fetch and parsed here. */

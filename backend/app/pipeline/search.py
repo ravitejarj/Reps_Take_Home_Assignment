@@ -82,9 +82,18 @@ def _ms(t0: float) -> int:
     return round((time.perf_counter() - t0) * 1000)
 
 
+def _tokens(router: dict, answer: dict) -> dict:
+    """Token usage reported by Gemini for the calls this request made. Embedding calls report none, so they are not counted."""
+    def one(u): return {"input": u.get("input", 0), "output": u.get("output", 0), "thinking": u.get("thinking", 0)}
+    r, a = one(router), one(answer)
+    return {"router": r, "answer": a, "total_input": r["input"] + a["input"], "total_output": r["output"] + r["thinking"] + a["output"] + a["thinking"]}
+
+
 def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterator[dict]:
     t_start = time.perf_counter()
     timings: dict[str, int] = {}
+    router_usage: dict = {}
+    answer_usage: dict = {}
 
     # 1. Access scope (deterministic, from Postgres)
     t = time.perf_counter()
@@ -102,7 +111,7 @@ def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterat
     def route():
         t = time.perf_counter()
         try:
-            r = generate_json(prompts.build_router_prompt(query, company_name, play_titles), prompts.ROUTER_SCHEMA, prompts.ROUTER_SYSTEM)
+            r = generate_json(prompts.build_router_prompt(query, company_name, play_titles), prompts.ROUTER_SCHEMA, prompts.ROUTER_SYSTEM, usage=router_usage)
             intent = r.get("intent") if r.get("intent") in prompts.INTENTS else "scoped_search"
             return intent, r.get("reason", ""), _ms(t), None
         except LLMError as e:   # fail safe: scoped search still runs through the scope filter and grounding check
@@ -128,7 +137,7 @@ def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterat
         for w in _words(messages.OUT_OF_SCOPE):
             yield {"type": "token", "text": w}
         timings["total_ms"] = _ms(t_start)
-        yield {"type": "final", "tier": "out_of_scope", "answer": messages.OUT_OF_SCOPE, "intent": intent, "citations": [], "timings": timings}
+        yield {"type": "final", "tier": "out_of_scope", "answer": messages.OUT_OF_SCOPE, "intent": intent, "citations": [], "timings": timings, "tokens": _tokens(router_usage, answer_usage)}
         return
 
     evidence = [dict(h.payload) for h in hits]
@@ -145,7 +154,7 @@ def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterat
     if hits:
         yield {"type": "trace", "id": "ground", "title": "Checking the evidence answers it", "detail": "The model may only use these passages.", "ms": None}
         try:
-            for piece in stream_text(prompts.build_answer_prompt(query, evidence, info.needs_brand_disambiguation), prompts.ANSWER_SYSTEM, ANSWER_THINKING):
+            for piece in stream_text(prompts.build_answer_prompt(query, evidence, info.needs_brand_disambiguation), prompts.ANSWER_SYSTEM, ANSWER_THINKING, usage=answer_usage):
                 out = gate.feed(piece)
                 if out:
                     if not started:
@@ -178,7 +187,7 @@ def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterat
         yield {"type": "citations", "items": citations}
         timings["first_token_ms"] = first_token_ms
         timings["total_ms"] = _ms(t_start)
-        yield {"type": "final", "tier": "grounded", "answer": answer, "intent": intent, "citations": citations, "timings": timings}
+        yield {"type": "final", "tier": "grounded", "answer": answer, "intent": intent, "citations": citations, "timings": timings, "tokens": _tokens(router_usage, answer_usage)}
         return
 
     # 5. Not grounded
@@ -190,7 +199,7 @@ def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterat
         yield {"type": "token", "text": disclaimer}
         t_gen, first = time.perf_counter(), True
         try:
-            for piece in stream_text(query, prompts.GENERAL_SYSTEM):
+            for piece in stream_text(query, prompts.GENERAL_SYSTEM, usage=answer_usage):
                 if first:
                     timings["first_token_ms"], first = _ms(t_start), False
                 parts.append(piece)
@@ -200,11 +209,11 @@ def run_search(conn: psycopg.Connection, qc, user_id: str, query: str) -> Iterat
             return
         timings["general_ms"] = _ms(t_gen)
         timings["total_ms"] = _ms(t_start)
-        yield {"type": "final", "tier": "general", "answer": "".join(parts), "intent": intent, "citations": [], "timings": timings}
+        yield {"type": "final", "tier": "general", "answer": "".join(parts), "intent": intent, "citations": [], "timings": timings, "tokens": _tokens(router_usage, answer_usage)}
         return
 
     yield {"type": "tier", "tier": "no_results"}
     for w in _words(messages.NO_RESULTS):
         yield {"type": "token", "text": w}
     timings["total_ms"] = _ms(t_start)
-    yield {"type": "final", "tier": "no_results", "answer": messages.NO_RESULTS, "intent": intent, "citations": [], "timings": timings}
+    yield {"type": "final", "tier": "no_results", "answer": messages.NO_RESULTS, "intent": intent, "citations": [], "timings": timings, "tokens": _tokens(router_usage, answer_usage)}

@@ -39,3 +39,4 @@ Typewriter smoothing is a UI choice: tokens arrive in bursts, so the UI can reve
 ## Tests
 `backend/tests/test_api.py` (9 tests, no LLM): health, companies, users (active only, access first), unknown company, validation, suggestions, PDF and thumbnail scoping, ghost user, SSE framing.
 Live check: the stream delivers trace, tier, tokens, citations and final in order; first byte 0.27 s (curl); PDF link opens for an in-scope user and returns 404 for another company's asset.
+- `final` also carries `tokens`: `{router, answer: {input, output, thinking}, total_input, total_output}` (Gemini usage counts; embeddings not included).

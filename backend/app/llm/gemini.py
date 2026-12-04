@@ -70,10 +70,20 @@ def _with_fallback(call):
     raise LLMError(f"all models failed ({last})")
 
 
-def generate_json(prompt: str, schema: dict, system: str | None = None, thinking: str = "minimal") -> dict:
+def _record_usage(usage: dict | None, data: dict) -> None:
+    """Copy Gemini's token counts into the caller's dict. Thinking tokens are billed as output, so they are counted separately."""
+    meta = data.get("usageMetadata") if usage is not None else None
+    if meta:
+        usage["input"] = meta.get("promptTokenCount", 0)
+        usage["output"] = meta.get("candidatesTokenCount", 0)
+        usage["thinking"] = meta.get("thoughtsTokenCount", 0)
+
+
+def generate_json(prompt: str, schema: dict, system: str | None = None, thinking: str = "minimal", usage: dict | None = None) -> dict:
     def call(model):
         with _open(model, "generateContent", _body(prompt, system, thinking, schema), 60) as r:
             data = json.load(r)
+        _record_usage(usage, data)
         parts = data["candidates"][0]["content"]["parts"]
         return json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
     try:
@@ -82,7 +92,7 @@ def generate_json(prompt: str, schema: dict, system: str | None = None, thinking
         raise LLMError(f"unparseable model output: {e}") from None
 
 
-def stream_text(prompt: str, system: str | None = None, thinking: str = "minimal") -> Iterator[str]:
+def stream_text(prompt: str, system: str | None = None, thinking: str = "minimal", usage: dict | None = None) -> Iterator[str]:
     """Yield text pieces as they arrive (server-sent events). Fallback applies only before the first byte."""
     def open_stream(model):
         return _open(model, "streamGenerateContent?alt=sse", _body(prompt, system, thinking, None), 90)
@@ -94,6 +104,7 @@ def stream_text(prompt: str, system: str | None = None, thinking: str = "minimal
                 continue
             try:
                 data = json.loads(line[5:])
+                _record_usage(usage, data)   # the last streamed chunk carries the final totals
                 for p in data["candidates"][0]["content"]["parts"]:
                     if p.get("text") and not p.get("thought"):
                         yield p["text"]

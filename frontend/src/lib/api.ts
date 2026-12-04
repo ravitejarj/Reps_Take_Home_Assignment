@@ -30,6 +30,9 @@ export interface Citation {
 export type Timings = Partial<Record<
   "scope_ms" | "router_ms" | "retrieval_ms" | "route_and_retrieve_wall_ms" | "answer_ms" | "general_ms" | "first_token_ms" | "total_ms", number | null>>;
 
+export interface Usage { input: number; output: number; thinking: number }
+export interface Tokens { router: Usage; answer: Usage; total_input: number; total_output: number }
+
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`);
   if (!res.ok) throw new Error(`${res.status}`);

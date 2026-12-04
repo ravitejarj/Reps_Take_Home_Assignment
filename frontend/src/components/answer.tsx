@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Ban, Check, ChevronDown, Lightbulb, SearchX, ShieldCheck, FileText, Film, Image as ImageIcon, Loader2, MessageSquareQuote } from "lucide-react";
-import type { Citation, Tier, Timings } from "@/lib/api";
+import type { Citation, Tier, Timings, Tokens } from "@/lib/api";
 import { abs } from "@/lib/api";
 import type { Turn } from "@/hooks/useSearchSession";
 import { useTypewriter } from "@/hooks/useTypewriter";
@@ -103,10 +103,11 @@ function SourceCard({ c, n, active, i }: { c: Citation; n: number; active: boole
   );
 }
 
-function Latency({ t }: { t?: Timings }) {
+function Latency({ t, k }: { t?: Timings; k?: Tokens }) {
   if (!t?.total_ms) return null;
+  const used = k && (k.total_input || k.total_output) ? ` · ${k.total_input.toLocaleString()} tokens in, ${k.total_output.toLocaleString()} out` : "";
   const bits = [["route + retrieve", t.route_and_retrieve_wall_ms], ["answer", t.answer_ms ?? t.general_ms], ["first token", t.first_token_ms]] as const;
-  return <p className="mt-5 border-t border-line/70 pt-3 text-xs tabular-nums text-muted"><span className="font-semibold text-ink">{(t.total_ms / 1000).toFixed(1)}s</span>{bits.map(([l, v]) => v ? ` · ${l} ${(v / 1000).toFixed(1)}s` : "")}</p>;
+  return <p className="mt-5 border-t border-line/70 pt-3 text-xs tabular-nums text-muted"><span className="font-semibold text-ink">{(t.total_ms / 1000).toFixed(1)}s</span>{bits.map(([l, v]) => v ? ` · ${l} ${(v / 1000).toFixed(1)}s` : "")}{used}</p>;
 }
 
 export function TurnView({ turn }: { turn: Turn }) {
@@ -135,7 +136,7 @@ export function TurnView({ turn }: { turn: Turn }) {
             {tier && <p className={`mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${tier.chip}`}><tier.icon className="h-3.5 w-3.5" />{tier.label}</p>}
             {turn.tier === "general" && <p className="mb-4 flex gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-200"><Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />This is general sales knowledge, not from your company materials.</p>}
             <RichText text={shown} cites={turn.citations} onMarker={jump} caret={!done || shown.length < turn.text.length} />
-            {done && <Latency t={turn.timings} />}
+            {done && <Latency t={turn.timings} k={turn.tokens} />}
           </motion.div>
         )}
       </AnimatePresence>

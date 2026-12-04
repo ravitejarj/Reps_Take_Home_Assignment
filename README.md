@@ -111,6 +111,7 @@ Content the user is not allowed to see and content that does not exist produce t
 
 ## Honest results
 
+- Token usage is recorded per request from Gemini's own counts (router call and answer call, input, output and thinking) and returned in the `final` event as `tokens`. A typical grounded question uses about 1,700 input and 55 output tokens; a refused one only the router call, about 480 in and 40 out. Embedding calls report no usage, so they are not counted. The search UI shows a session panel (outcome counts, tokens, speed) on the right.
 - 18/18 end-to-end cases pass (`evals/cases.json`), covering the brief's scenarios: scoped answers, brand isolation, cross-company probes, typos, rephrasing, evasion, general-sales, out-of-scope, no-results.
 - Latency on the Gemini free tier, two full runs of the 18 cases: our own work (access plus retrieval) stays about 0.4 s. Router median 2.6 s then 4.8 s, grounded answer total median about 4.5 s then 7 s, with single calls ranging from 0.6 to 16 s. The spread comes from the shared free-tier API, not the pipeline. Latest run: 18/18 pass, total median 7.1 s, p90 12.8 s.
 - The PDF's example user `quinn-veldra` does not exist in the data, so the tests use real users (`belinda-veldra`, `pam-veldra`, `aaron-veldra`, `daphne-kyberon`, `sophie-aetheris`, `clark-sentivue`).

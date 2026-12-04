@@ -1,13 +1,13 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import type { Citation, Tier, Timings } from "@/lib/api";
+import type { Citation, Tier, Timings, Tokens } from "@/lib/api";
 import { streamSearch, type StreamEvent } from "@/lib/stream";
 
 export interface TraceStep { id: string; title: string; detail: string; ms: number | null; status: "running" | "done" }
 export interface Turn {
   id: number; query: string; startedAt: number;
   status: "loading" | "streaming" | "done" | "error";
-  tier?: Tier; text: string; trace: TraceStep[]; citations: Citation[]; timings?: Timings; error?: string;
+  tier?: Tier; text: string; trace: TraceStep[]; citations: Citation[]; timings?: Timings; tokens?: Tokens; error?: string;
 }
 
 const finishRunning = (trace: TraceStep[]): TraceStep[] => trace.map((s) => (s.status === "running" ? { ...s, status: "done" } : s));
@@ -23,7 +23,7 @@ export function applyEvent(t: Turn, e: StreamEvent): Turn {
     case "tier": return { ...t, tier: e.tier, trace: finishRunning(t.trace) };
     case "token": return { ...t, status: "streaming", text: t.text + e.text, trace: finishRunning(t.trace) };
     case "citations": return { ...t, citations: e.items };
-    case "final": return { ...t, status: "done", tier: e.tier, text: e.answer, citations: e.citations, timings: e.timings, trace: finishRunning(t.trace) };
+    case "final": return { ...t, status: "done", tier: e.tier, text: e.answer, citations: e.citations, timings: e.timings, tokens: e.tokens, trace: finishRunning(t.trace) };
     case "error": return { ...t, status: "error", error: e.message, trace: finishRunning(t.trace) };
   }
 }

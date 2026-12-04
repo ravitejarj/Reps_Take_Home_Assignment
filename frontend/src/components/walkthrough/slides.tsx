@@ -135,7 +135,7 @@ function Architecture() {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">
         {([["det", "deterministic code"], ["store", "data stores"], ["llm", "LLM call"]] as [NodeKind, string][]).map(([k, l]) => (
           <span key={k} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded" style={{ background: KIND_STYLE[k].stroke }} />{l}</span>))}
-        {tierLabel ? <span className="font-medium text-ink">Result: {tierLabel}{turn?.timings?.total_ms ? ` in ${(turn.timings.total_ms / 1000).toFixed(1)}s` : ""}. Skipped stages stay dim.</span>
+        {tierLabel ? <span className="font-medium text-ink">Result: {tierLabel}{turn?.timings?.total_ms ? ` in ${(turn.timings.total_ms / 1000).toFixed(1)}s` : ""}{turn?.tokens ? `, ${(turn.tokens.total_input + turn.tokens.total_output).toLocaleString()} tokens (${turn.tokens.total_input.toLocaleString()} in, ${turn.tokens.total_output.toLocaleString()} out)` : ""}. Skipped stages stay dim.</span>
           : <span>Press Run it: the real request lights up each stage as the server reports it. Access never depends on the LLM.</span>}
       </div>
     </div>
